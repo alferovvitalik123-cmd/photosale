@@ -6,6 +6,7 @@ let cat='Все',active=null;
 $('contact').href=wa('Виталий, привет! Хочу уточнить детали по технике.');
 function prices(p){
  if(p.sold)return '<div class="taken-price"><s>'+money(p.price)+'</s><strong>Продано</strong></div>';
+ if(p.id===26)return `<div class="price retail">Было на Lalafo <s>${money(15000)}</s></div><div class="price normal">За комплект <b>${money(p.price)}</b></div><div class="saving">Цена снижена на 3 000 сом · 20%</div><div class="price sale">Цена фиксированная</div>`;
  if(p.id===21)return `<div class="price retail">На старте в 2017 г. <b>499,99 $</b></div><div class="price normal">Продаю за <b>${money(p.price)}</b></div><div class="price sale"><span>В наборе<small>Фиксированная цена</small></span><b>${money(p.low)}</b></div>`;
  const analog=p.retail.analog;
  const comparison=p.id===23?'Combo в 2019 г.':analog?'Новый аналог':p.qty===2?'Новые за пару':'Новое';
@@ -19,6 +20,7 @@ function prices(p){
  <div class="price sale"><span>Мегаскидка<small>От 2 позиций</small></span><b>${money(p.low)}</b></div>`}`;
 }
 function priceDetails(p){
+ if(p.id===26)return '';
  if(p.id===23)return `<details class="source"><summary>С чем сравниваем цены</summary><div><a href="${p.retail.url}" target="_blank" rel="noopener noreferrer">DJI</a> объявила цену 499 $ за новый Fly More Combo в 2019 году. Состав моего комплекта указан в описании.</div><div>За похожий комплект с тремя аккумуляторами на <a href="https://lalafo.kg/dzhal/ads/dji-mavic-mini-fly-more-combo-kvadrokopter-s-id-113461544" target="_blank" rel="noopener noreferrer">Lalafo</a> просили 24 000 сом.</div></details>`;
  if(p.id===21)return `<details class="source"><summary>О цене и состоянии</summary>Цена на старте продаж по данным <a href="${p.retail.url}" target="_blank" rel="noopener noreferrer">GoPro</a>. Цена покупки неизвестна. Состояние камеры видно на трёх живых фото.</details>`;
  const {unit,currency,shop,url,analog}=p.retail;
