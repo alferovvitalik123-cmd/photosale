@@ -51,9 +51,9 @@ article.live .real{opacity:1}
 @media(max-width:610px){.open .retail,.open .market{padding:3px 0}.open .saving{font-size:12px;margin:1px 0 7px}}
 
 .taken .frame{filter:grayscale(.85);opacity:.68}
-.taken h3,.taken-price s{text-decoration:line-through 2px #66877f;color:#59636b}
-.sold-mark,.taken-price strong{background:#18594e;color:#fff;border-radius:20px;font-size:12px;letter-spacing:.04em;padding:7px 12px;font-weight:700}
-.sold-mark{position:absolute;top:14px;right:13px;z-index:1;transform:rotate(-5deg)}
+.taken h3,.taken-price s{text-decoration:line-through 2px #d71932;color:#59636b}
+.sold-mark,.taken-price strong{background:#ce1029;color:#fff;text-transform:uppercase;border-radius:8px;font-size:14px;letter-spacing:.06em;padding:7px 12px;font-weight:700}
+.sold-mark{position:absolute;top:56px;right:12px;z-index:1;transform:rotate(-6deg);box-shadow:0 3px 9px #72021830;pointer-events:none}
 .taken-price{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;border-top:1px solid #dfeae6;padding:14px 0}
 .taken .taken-price strong{display:none}
-@media(max-width:720px){.sold-mark{top:46px;right:9px;pointer-events:none}}
+@media(max-width:720px){.sold-mark{top:49px;right:8px;font-size:12px;padding:6px 9px}}

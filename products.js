@@ -97,3 +97,6 @@ products.forEach(p=>{
  p.newPrice=currency==='KGS'?total:Math.round(total/100)*100;
  p.retail={unit,currency,shop,url,analog};
 });
+
+const soldIds = new Set([2, 7, 21, 24]);
+products.forEach(p => { p.sold = soldIds.has(p.id); });
