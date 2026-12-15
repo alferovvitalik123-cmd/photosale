@@ -1,10 +1,11 @@
 const $=id=>document.getElementById(id),money=v=>v.toLocaleString('ru-RU')+' сом', wa=t=>'https://wa.me/'+phone+'?text='+encodeURIComponent(t);
 
 const popup=$('popup'),inside=$('inside'),set=new Set();
-try{JSON.parse(localStorage.savin||'[]').forEach(n=>products.some(p=>p.id===n&&p.price)&&set.add(n))}catch{}
+try{JSON.parse(localStorage.savin||'[]').forEach(n=>products.some(p=>p.id===n&&!p.sold&&p.price)&&set.add(n))}catch{}
 let cat='Все',active=null;
 $('contact').href=wa('Виталий, привет! Хочу уточнить детали по технике.');
 function prices(p){
+ if(p.sold)return '<div class="taken-price"><s>'+money(p.price)+'</s><strong>Продано</strong></div>';
  if(p.id===21)return `<div class="price retail">На старте в 2017 г. <b>499,99 $</b></div><div class="price normal">Продаю за <b>${money(p.price)}</b></div><div class="price sale"><span>В наборе<small>Фиксированная цена</small></span><b>${money(p.low)}</b></div>`;
  const analog=p.retail.analog;
  const comparison=p.id===23?'Combo в 2019 г.':analog?'Новый аналог':p.qty===2?'Новые за пару':'Новое';
@@ -30,7 +31,7 @@ function priceDetails(p){
 const full=p=>p.name+(p.qty===2?' × 2':'');
 function grid(){
 $('tabs').innerHTML=['Все',...new Set(products.map(p=>p.cat))].map(c=>`<button aria-pressed="${cat===c}" onclick="cat=this.firstChild.textContent;grid();this.blur()">${c}<small>${products.filter(p=>c==='Все'||p.cat===c).length}</small></button>`).join('');
-$('grid').innerHTML=products.filter(p=>cat==='Все'||p.cat===cat).map(p=>`<article>${p.pics.length?`<button class="switch" aria-pressed="false" onclick="preview(this)">${p.id===7?'Фото коробки':'Живое фото'}</button>`:'<span class="switch">Пример</span>'}${p.price?`<button class="add" data-id="${p.id}" onclick="toggle(${p.id})"></button>`:''}<button class="open" onclick="detail(${p.id})"><span class="frame"><img src="img/${p.id}.webp" alt="${p.name}" loading="${p.cat==='Объективы'?'eager':'lazy'}">${p.pics.length?`<img class="real" src="img/p${p.pics[0]}.webp" alt="Фото продавца" loading="lazy">`:''}</span><div class="meta">${p.cat}${p.qty===2?' · Цена за пару':''}</div><h3>${p.name}</h3><span class="blurb">${p.short}</span>${prices(p)}<span class="more">${p.pics.length?'Фото и описание':p.price?'Описание':'Узнать цену'}</span></button></article>`).join('');
+$('grid').innerHTML=products.filter(p=>cat==='Все'||p.cat===cat).map(p=>`<article class="${p.sold?'taken':''}">${p.pics.length?`<button class="switch" aria-pressed="false" onclick="preview(this)">${p.id===7?'Фото коробки':'Живое фото'}</button>`:'<span class="switch">Пример</span>'}${p.sold?'<span class="sold-mark">✓ Продано</span>':p.price?`<button class="add" data-id="${p.id}" onclick="toggle(${p.id})"></button>`:''}<button class="open" onclick="detail(${p.id})"><span class="frame"><img src="img/${p.id}.webp" alt="${p.name}" loading="${p.cat==='Объективы'?'eager':'lazy'}">${p.pics.length?`<img class="real" src="img/p${p.pics[0]}.webp" alt="Фото продавца" loading="lazy">`:''}</span><div class="meta">${p.cat}${p.qty===2?' · Цена за пару':''}</div><h3>${p.name}</h3><span class="blurb">${p.short}</span>${prices(p)}<span class="more">${p.pics.length?'Фото и описание':p.price?'Описание':'Узнать цену'}</span></button></article>`).join('');
 refresh()
 }
 function preview(b){
@@ -43,17 +44,17 @@ function refresh(){
 $('count').textContent=set.size;
 document.querySelectorAll('.add').forEach(b=>{const id=+b.dataset.id,on=set.has(id);b.textContent=on?'✓':'+';b.classList.toggle('on',on);b.setAttribute('aria-label',(on?'Убрать из набора ':'В набор ')+full(products.find(p=>p.id===id)));b.setAttribute('aria-pressed',on)})
 }
-function toggle(id){if(set.has(id))set.delete(id);else set.add(id);try{localStorage.savin=JSON.stringify([...set])}catch{}refresh()}
+function toggle(id){if(!products.some(p=>p.id===id&&!p.sold&&p.price))return;if(set.has(id))set.delete(id);else set.add(id);try{localStorage.savin=JSON.stringify([...set])}catch{}refresh()}
 function show(html){inside.innerHTML=html;if(!popup.open)popup.showModal();popup.scrollTop=0}
 function detail(id,idx=0){
 const p=products.find(p=>p.id===id);if(!p)return;
 active=p;
 const pics=p.pics.length?p.pics.map(n=>'img/p'+n+'.webp'):['img/'+id+'.webp'];
-show(`<div class="detail"><div><button class="stage" aria-label="Увеличить фото"><img src="${pics[idx]}" alt="${p.name}"></button><div class="thumbs">${pics.length>1?pics.map((src,i)=>`<button class="${idx===i?'active':''}" onclick="detail(${id},${i})"><img src="${src}" alt="Фото ${i+1}"></button>`).join(''):''}</div><div class="meta">${p.pics.length?'Мои фото · '+(idx+1)+' / '+pics.length:'Примерный вид · Живое фото добавлю позже'}</div></div><div><label>${p.cat}${p.qty===2?' · Цена за пару':''}</label><h2>${p.name}</h2><b>${p.title}</b><p>${p.description}</p>${prices(p)}${priceDetails(p)}${p.price?`<button class="primary" onclick="toggle(${id});basket()">${set.has(id)?'Убрать из набора':'Добавить в набор'}</button>`:''}<a target="_blank" rel="noopener" class="${p.price?'secondary':'primary'}" href="${wa('Виталий, привет! Интересует '+full(p)+(p.price?' за '+money(p.price)+'. Ещё в продаже?':'. Подскажите модель, цену и комплектацию.'))}">Спросить в WhatsApp</a></div></div>`);
+show(`<div class="detail"><div><button class="stage" aria-label="Увеличить фото"><img src="${pics[idx]}" alt="${p.name}"></button><div class="thumbs">${pics.length>1?pics.map((src,i)=>`<button class="${idx===i?'active':''}" onclick="detail(${id},${i})"><img src="${src}" alt="Фото ${i+1}"></button>`).join(''):''}</div><div class="meta">${p.pics.length?'Мои фото · '+(idx+1)+' / '+pics.length:'Примерный вид · Живое фото добавлю позже'}</div></div><div><label>${p.cat}${p.qty===2?' · Цена за пару':''}</label><h2>${p.name}</h2><b>${p.title}</b><p>${p.description}</p>${prices(p)}${p.sold?'':`${priceDetails(p)}${p.price?`<button class="primary" onclick="toggle(${id});basket()">${set.has(id)?'Убрать из набора':'Добавить в набор'}</button>`:''}<a target="_blank" rel="noopener" class="${p.price?'secondary':'primary'}" href="${wa('Виталий, привет! Интересует '+full(p)+(p.price?' за '+money(p.price)+'. Ещё в продаже?':'. Подскажите модель, цену и комплектацию.'))}">Спросить в WhatsApp</a>`}</div></div>`);
 inside.querySelector('.stage').onclick=()=>show(`<button class="zoom" onclick="detail(${id},${idx})"><img src="${pics[idx]}" alt="Вернуться к описанию"></button>`)
 }
 function basket(){
-const items=products.filter(p=>set.has(p.id)),discount=items.length>=2,key=discount?'low':'price',sum=items.reduce((a,p)=>a+p[key],0),save=items.reduce((a,p)=>a+p.price,0)-sum;
+const items=products.filter(p=>!p.sold&&set.has(p.id)),discount=items.length>=2,key=discount?'low':'price',sum=items.reduce((a,p)=>a+p[key],0),save=items.reduce((a,p)=>a+p.price,0)-sum;
 show(`<div class="basket"><h2>Мой набор</h2><p>${discount?'Скидки на выбранные позиции учтены. Экономия '+money(save)+'.':items.length?'Добавьте ещё одну позицию для мегаскидки.':'Выберите товары кнопкой «+». От двух разных позиций действует мегаскидка.'}</p>${items.map(p=>`<div class="row"><img src="img/${p.id}.webp" alt=""><span>${full(p)}</span><b>${money(p[key])}</b><button aria-label="Убрать ${p.name}" onclick="toggle(${p.id});basket()">×</button></div>`).join('')}${items.length?`<div class="row total">Итого <b>${money(sum)}</b></div><a target="_blank" rel="noopener" class="primary" href="${wa('Виталий, привет! Хочу взять следующие позиции.\n'+items.map(p=>full(p)+' · '+money(p[key])).join('\n')+'\nИтого '+money(sum)+'. Всё ещё в продаже?')}">Написать в WhatsApp</a>`:''}<button class="secondary" onclick="popup.close()">Вернуться в каталог</button></div>`)
 }
 $('bag').onclick=basket;popup.onclick=e=>{if(e.target===popup)popup.close()};grid();
