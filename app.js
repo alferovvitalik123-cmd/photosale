@@ -20,7 +20,7 @@ function prices(p){
  const comparison=p.id===23?'Combo в 2019 г.':analog?'Новый аналог':p.qty===2?'Новые за пару':'Новое';
  const diff=p.newPrice-p.price;
  return `<div class="price retail">${comparison}<b>${p.id===23?'499 $':'≈ '+money(p.newPrice)}</b></div>
- ${p.market?`<div class="price market">${[22,23].includes(p.id)?'Б/у аналог':p.id===20?'Б/у в США':'Рынок б/у'} <b>≈ ${money(p.market)}</b></div>`:''}
+ ${p.market?`<div class="price market">${[22,23].includes(p.id)?'Б/у аналог':[20,25].includes(p.id)?'Б/у в США':'Рынок б/у'} <b>≈ ${money(p.market)}</b></div>`:''}
  ${p.buy?`<div class="price">Покупал за <b>${money(p.buy)}</b></div>`:''}
  ${!p.price?'<div class="pending">Цена по запросу</div>':`
  <div class="price normal">Продаю за <b>${money(p.price)}</b></div>
