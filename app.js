@@ -14,7 +14,26 @@ const popup=$('popup'),inside=$('inside'),set=new Set();
 try{JSON.parse(localStorage.savin||'[]').forEach(n=>products.some(p=>p.id===n&&p.price)&&set.add(n))}catch{}
 let cat='Все',active=null;
 $('contact').href=wa('Виталий, привет! Хочу уточнить детали по технике.');
-const prices=p=>!p.price?'<div class="pending">Цена по запросу</div>':`<div class="price market">Рынок б/у <b>≈ ${money(p.market)}</b></div>${p.market>p.price?'<div class="saving">Ниже рынка на ≈ '+money(p.market-p.price)+'</div>':p.market>p.low?'<div class="saving">В наборе дешевле рынка на ≈ '+money(p.market-p.low)+'</div>':''}<div class="price">Покупал за <b>${p.buy?money(p.buy):'Уточняю'}</b></div><div class="price normal">Продаю за <b>${money(p.price)}</b></div><div class="price sale"><span>Мегаскидка<small>От 2 позиций</small></span><b>${money(p.low)}</b></div>`;
+function prices(p){
+ const analog=p.retail.analog;
+ const comparison=analog?'Новый аналог':p.qty===2?'Новые за пару':'Новое';
+ const diff=p.newPrice-p.price;
+ return `<div class="price retail">${comparison}<b>≈ ${money(p.newPrice)}</b></div>
+ ${p.market?`<div class="price market">Рынок б/у <b>≈ ${money(p.market)}</b></div>`:''}
+ ${p.buy?`<div class="price">Покупал за <b>${money(p.buy)}</b></div>`:''}
+ ${!p.price?'<div class="pending">Цена по запросу</div>':`
+ <div class="price normal">Продаю за <b>${money(p.price)}</b></div>
+ ${!analog&&diff>0?`<div class="saving">Выгода от цены нового ≈ ${money(diff)}</div>`:''}
+ <div class="price sale"><span>Мегаскидка<small>От 2 позиций</small></span><b>${money(p.low)}</b></div>`}`;
+}
+function priceDetails(p){
+ const {unit,currency,shop,url,analog}=p.retail;
+ return `<details class="source"><summary>С чем сравниваем цены</summary>
+ <div>Цена нового${analog?' аналога ('+analog+')':''} · <a href="${url}" target="_blank" rel="noopener noreferrer">${shop} ↗</a> · ${p.qty===2?'2 × ':''}${unit.toLocaleString('ru-RU')} ${currency}.</div>
+ ${p.note?`<div>Б/у · ${p.note}. ${p.price<p.market?'Моя цена ниже ориентира примерно на '+money(p.market-p.price)+'.':''}</div>`:''}
+ <div>Ориентиры на 15.12.2026. ${currency==='KGS'?'':'Курс за 1 '+currency+' ≈ '+rates[currency].toLocaleString('ru-RU',{maximumFractionDigits:4})+' сома. '}Без доставки. Наличие и комплектацию уточняйте в магазине.</div>
+ ${p.buy?'':'<div>Цену покупки уточняю.</div>'}</details>`;
+}
 const full=p=>p.name+(p.qty===2?' × 2':'');
 function grid(){
 $('tabs').innerHTML=['Все',...new Set(products.map(p=>p.cat))].map(c=>`<button aria-pressed="${cat===c}" onclick="cat=this.firstChild.textContent;grid();this.blur()">${c}<small>${products.filter(p=>c==='Все'||p.cat===c).length}</small></button>`).join('');
@@ -37,7 +56,7 @@ function detail(id,idx=0){
 const p=products.find(p=>p.id===id);if(!p)return;
 active=p;
 const pics=p.pics.length?p.pics.map(n=>'img/p'+n+'.webp'):['img/'+id+'.webp'];
-show(`<div class="detail"><div><button class="stage" aria-label="Увеличить фото"><img src="${pics[idx]}" alt="${p.name}"></button><div class="thumbs">${pics.length>1?pics.map((src,i)=>`<button class="${idx===i?'active':''}" onclick="detail(${id},${i})"><img src="${src}" alt="Фото ${i+1}"></button>`).join(''):''}</div><div class="meta">${p.pics.length?'Мои фото · '+(idx+1)+' / '+pics.length:'Примерный вид · Живое фото добавлю позже'}</div></div><div><label>${p.cat}${p.qty===2?' · Цена за пару':''}</label><h2>${p.name}</h2><b>${p.title}</b><p>${p.description}</p>${prices(p)}${p.price?`<div class="source">Ориентир б/у · ${p.note}</div><button class="primary" onclick="toggle(${id});basket()">${set.has(id)?'Убрать из набора':'Добавить в набор'}</button>`:''}<a target="_blank" rel="noopener" class="${p.price?'secondary':'primary'}" href="${wa('Виталий, привет! Интересует '+full(p)+(p.price?' за '+money(p.price)+'. Ещё в продаже?':'. Подскажите модель, цену и комплектацию.'))}">Спросить в WhatsApp</a></div></div>`);
+show(`<div class="detail"><div><button class="stage" aria-label="Увеличить фото"><img src="${pics[idx]}" alt="${p.name}"></button><div class="thumbs">${pics.length>1?pics.map((src,i)=>`<button class="${idx===i?'active':''}" onclick="detail(${id},${i})"><img src="${src}" alt="Фото ${i+1}"></button>`).join(''):''}</div><div class="meta">${p.pics.length?'Мои фото · '+(idx+1)+' / '+pics.length:'Примерный вид · Живое фото добавлю позже'}</div></div><div><label>${p.cat}${p.qty===2?' · Цена за пару':''}</label><h2>${p.name}</h2><b>${p.title}</b><p>${p.description}</p>${prices(p)}${priceDetails(p)}${p.price?`<button class="primary" onclick="toggle(${id});basket()">${set.has(id)?'Убрать из набора':'Добавить в набор'}</button>`:''}<a target="_blank" rel="noopener" class="${p.price?'secondary':'primary'}" href="${wa('Виталий, привет! Интересует '+full(p)+(p.price?' за '+money(p.price)+'. Ещё в продаже?':'. Подскажите модель, цену и комплектацию.'))}">Спросить в WhatsApp</a></div></div>`);
 inside.querySelector('.stage').onclick=()=>show(`<button class="zoom" onclick="detail(${id},${idx})"><img src="${pics[idx]}" alt="Вернуться к описанию"></button>`)
 }
 function basket(){

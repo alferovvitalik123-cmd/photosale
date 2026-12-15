@@ -41,3 +41,11 @@ article.live .real{opacity:1}
 .offer svg{flex:none}
 @media(max-width:1100px){.offer a{font-size:16px;padding:14px 18px}.offer small{display:block}}
 @media(max-width:740px){.offer{display:block}.offer div+div{margin-top:8px}.offer a{width:100%;margin-top:12px;min-height:56px;padding:12px 5px;gap:7px}.trade{font-size:11px;letter-spacing:.045em}}
+.retail{margin-top:auto;border-top:1px solid #e9efee;padding-top:9px;color:#47596a}
+.market,.pending{margin-top:0;border-top:none}
+.price.market{padding-top:2px}
+.saving{margin:-2px 0 7px;line-height:1.35}
+.source div{margin-top:6px;line-height:1.5}
+.source a{color:var(--blue);text-decoration:underline}
+.source summary{font-size:13px}
+@media(max-width:610px){.open .retail,.open .market{padding:3px 0}.open .saving{font-size:12px;margin:1px 0 7px}}

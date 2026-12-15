@@ -48,3 +48,34 @@ const refs={
 20:[null,'Для плавных проходок и облётов вокруг предмета. Удобно брать на выездные съёмки.','']
 };
 products.forEach(p=>{[p.market,p.short,p.note]=refs[p.id]})
+
+// Розничная цена за штуку, валюта, магазин, ссылка, модель аналога (если есть).
+const retail = {
+1:[3149.99,"USD","Sony США","https://electronics.sony.com/imaging/lenses/all-e-mount/p/sel1224gm",""],
+2:[605,"USD","Стоп-Кадр","https://stopkadr.kg/shop/3/11/784.html",""],
+3:[1020,"USD","Стоп-Кадр","https://stopkadr.kg/shop/1/58/1600.html",""],
+4:[1500,"USD","Стоп-Кадр","https://stopkadr.kg/shop/3/11/1177.html",""],
+5:[1015,"USD","Стоп-Кадр","https://stopkadr.kg/shop/1/58/654.html",""],
+6:[1020,"USD","Стоп-Кадр","https://stopkadr.kg/shop/3/11/1949.html",""],
+7:[48999,"KGS","Bobbystore · полный Adventure Combo","https://bobbystore.kg/panoramnaya-ekshn-kamera-dji-osmo-360-adventure-combo/",""],
+8:[249,"USD","DJI Store","https://app-store.dji.com/product/dji-mic",""],
+9:[89,"USD","B&H","https://www.bhphotovideo.com/c/product/1635914-REG/godox_tl30_rgb_led_tube.html",""],
+10:[178,"USD","B&H","https://www.bhphotovideo.com/c/product/1611957-REG/godox_tl60_tube_light_2700_6500k.html/overview","Godox TL60"],
+11:[99.99,"USD","FEELWORLD","https://feelworld.ltd/collections/all-products/products/feelworld-tp10-portable-10-folding-teleprompter-up-11-phone-tablet-prompter-for-phone-dslr-shoot","TP10"],
+12:[168,"USD","Samy’s · нет в наличии","https://www.samys.com/p/Misc.-Studio-Accessories/SMOKE-B/LENSGO-Smoke-B-All-in-One-Handheld-Mini-Fog-Machine-40W/268634.html",""],
+13:[150,"USD","Стоп-Кадр","https://stopkadr.kg/shop/5/28/page/2.html","Godox TT685 II, следующее поколение"],
+14:[69,"USD","B&H","https://www.bhphotovideo.com/c/product/1383690-REG/godox_xpros_xpro_s_ttl_wireless_flash.html",""],
+15:[31550,"RUB","Фотогора","https://photogora.ru/light/ledlight/visico-led-150t-svetodiodnyy-osvetitel/",""],
+16:[65,"USD","Стоп-Кадр","https://stopkadr.kg/shop/4/18.html","Visico SB-035, 95 см с сотами"],
+17:[7014,"RUB","Wildberries","https://www.wildberries.ru/catalog/204250263/detail.aspx","Godox SB-FW 30×120 см"],
+18:[935,"USD","Music Store · под заказ","https://www.musicstore.com/en_US/USD/brands/technics",""],
+19:[839,"USD","Pioneer DJ Store","https://pioneerdjstore.com/products/djm-s5",""],
+20:[24999,"KGS","Bobbystore","https://bobbystore.kg/stabilizator-dji-rs3-mini/","DJI RS 3 Mini"]
+};
+const rates={USD:87.45,RUB:1.0548,KGS:1};
+products.forEach(p=>{
+ const [unit,currency,shop,url,analog]=retail[p.id];
+ const total=unit*rates[currency]*p.qty;
+ p.newPrice=currency==='KGS'?total:Math.round(total/100)*100;
+ p.retail={unit,currency,shop,url,analog};
+});
