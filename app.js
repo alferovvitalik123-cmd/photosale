@@ -6,7 +6,7 @@ const saved=separate-bundlePrice;
 const bundleLink=wa('Виталий, привет! Хочу забрать всю витрину за '+money(bundlePrice)+', включая стабилизатор DJI. Когда можно посмотреть комплект?');
 $('offer').innerHTML=`
 <div><span class="trade">Спецпредложение для магазинов</span><strong>Вся витрина за ${money(bundlePrice)}</strong>
-<small>Все ${products.length} позиций одним комплектом, включая стабилизатор DJI</small></div>
+<small>В комплекте ${products.length} ${products.length%10===1&&products.length%100!==11?"позиция":"позиций"}, включая стабилизатор DJI</small></div>
 <div><b>Выгода от ${money(saved)} <em>−${Math.floor(saved*100/separate)}%</em></b>
 <small>По отдельности без стабилизатора уже ${money(separate)}</small></div>
 <a target="_blank" rel="noopener" href="${bundleLink}"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 17a10 10 0 1 1 3 3L2 22z"/><path fill="currentColor" stroke="none" d="M8 6q-3 2 0 6.5t7 5q3 0 3-3l-3-1.5-1.6 1.5q-3-1-4-4L11 9 9.5 6Z"/></svg>Забрать всё в WhatsApp</a>`;
@@ -15,6 +15,7 @@ try{JSON.parse(localStorage.savin||'[]').forEach(n=>products.some(p=>p.id===n&&p
 let cat='Все',active=null;
 $('contact').href=wa('Виталий, привет! Хочу уточнить детали по технике.');
 function prices(p){
+ if(p.id===21)return `<div class="price retail">На старте в 2017 г. <b>499,99 $</b></div><div class="price normal">Продаю за <b>${money(p.price)}</b></div><div class="price sale"><span>В наборе<small>Фиксированная цена</small></span><b>${money(p.low)}</b></div>`;
  const analog=p.retail.analog;
  const comparison=analog?'Новый аналог':p.qty===2?'Новые за пару':'Новое';
  const diff=p.newPrice-p.price;
@@ -27,6 +28,7 @@ function prices(p){
  <div class="price sale"><span>Мегаскидка<small>От 2 позиций</small></span><b>${money(p.low)}</b></div>`}`;
 }
 function priceDetails(p){
+ if(p.id===21)return `<details class="source"><summary>О цене и состоянии</summary>Цена на старте продаж по данным <a href="${p.retail.url}" target="_blank" rel="noopener noreferrer">GoPro</a>. Цена покупки неизвестна. Состояние камеры видно на трёх живых фото.</details>`;
  const {unit,currency,shop,url,analog}=p.retail;
  return `<details class="source"><summary>С чем сравниваем цены</summary>
  <div>Цена нового${analog?' аналога ('+analog+')':''} · <a href="${url}" target="_blank" rel="noopener noreferrer">${shop} ↗</a> · ${p.qty===2?'2 × ':''}${unit.toLocaleString('ru-RU')} ${currency}.</div>
@@ -61,7 +63,7 @@ inside.querySelector('.stage').onclick=()=>show(`<button class="zoom" onclick="d
 }
 function basket(){
 const items=products.filter(p=>set.has(p.id)),discount=items.length>=2,key=discount?'low':'price',sum=items.reduce((a,p)=>a+p[key],0),save=items.reduce((a,p)=>a+p.price,0)-sum;
-show(`<div class="basket"><h2>Мой набор</h2>${sum>=bundlePrice?`<a class="bundleTip" href="${bundleLink}" target="_blank" rel="noopener">Вся витрина с DJI за ${money(bundlePrice)}${sum>bundlePrice?' · На '+money(sum-bundlePrice)+' дешевле вашего набора':''}. <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 17a10 10 0 1 1 3 3L2 22z"/><path fill="currentColor" stroke="none" d="M8 6q-3 2 0 6.5t7 5q3 0 3-3l-3-1.5-1.6 1.5q-3-1-4-4L11 9 9.5 6Z"/></svg>Забрать всё в WhatsApp</a>`:''}<p>${discount?'Мегаскидка действует на весь набор. Экономия '+money(save)+'.':items.length?'Добавьте ещё одну позицию для мегаскидки.':'Выберите товары кнопкой «+». От двух разных позиций действует мегаскидка.'}</p>${items.map(p=>`<div class="row"><img src="img/${p.id}.webp" alt=""><span>${full(p)}</span><b>${money(p[key])}</b><button aria-label="Убрать ${p.name}" onclick="toggle(${p.id});basket()">×</button></div>`).join('')}${items.length?`<div class="row total">Итого <b>${money(sum)}</b></div><a target="_blank" rel="noopener" class="primary" href="${wa('Виталий, привет! Хочу взять следующие позиции.\n'+items.map(p=>full(p)+' · '+money(p[key])).join('\n')+'\nИтого '+money(sum)+'. Всё ещё в продаже?')}">Написать в WhatsApp</a>`:''}<button class="secondary" onclick="popup.close()">Вернуться в каталог</button></div>`)
+show(`<div class="basket"><h2>Мой набор</h2>${sum>=bundlePrice?`<a class="bundleTip" href="${bundleLink}" target="_blank" rel="noopener">Вся витрина с DJI за ${money(bundlePrice)}${sum>bundlePrice?' · На '+money(sum-bundlePrice)+' дешевле вашего набора':''}. <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 17a10 10 0 1 1 3 3L2 22z"/><path fill="currentColor" stroke="none" d="M8 6q-3 2 0 6.5t7 5q3 0 3-3l-3-1.5-1.6 1.5q-3-1-4-4L11 9 9.5 6Z"/></svg>Забрать всё в WhatsApp</a>`:''}<p>${discount?'Скидки на выбранные позиции учтены. Экономия '+money(save)+'.':items.length?'Добавьте ещё одну позицию для мегаскидки.':'Выберите товары кнопкой «+». От двух разных позиций действует мегаскидка.'}</p>${items.map(p=>`<div class="row"><img src="img/${p.id}.webp" alt=""><span>${full(p)}</span><b>${money(p[key])}</b><button aria-label="Убрать ${p.name}" onclick="toggle(${p.id});basket()">×</button></div>`).join('')}${items.length?`<div class="row total">Итого <b>${money(sum)}</b></div><a target="_blank" rel="noopener" class="primary" href="${wa('Виталий, привет! Хочу взять следующие позиции.\n'+items.map(p=>full(p)+' · '+money(p[key])).join('\n')+'\nИтого '+money(sum)+'. Всё ещё в продаже?')}">Написать в WhatsApp</a>`:''}<button class="secondary" onclick="popup.close()">Вернуться в каталог</button></div>`)
 }
 $('bag').onclick=basket;popup.onclick=e=>{if(e.target===popup)popup.close()};grid();
 const deadline=Date.parse('2027-01-01T00:00:00+06:00');
