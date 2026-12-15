@@ -98,5 +98,5 @@ products.forEach(p=>{
  p.retail={unit,currency,shop,url,analog};
 });
 
-const soldIds = new Set([2, 6, 7, 21, 24]);
+const soldIds = new Set([2, 6, 7, 21, 24, 25]);
 products.forEach(p => { p.sold = soldIds.has(p.id); });
