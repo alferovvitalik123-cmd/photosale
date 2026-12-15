@@ -1,15 +1,5 @@
 const $=id=>document.getElementById(id),money=v=>v.toLocaleString('ru-RU')+' сом', wa=t=>'https://wa.me/'+phone+'?text='+encodeURIComponent(t);
-const bundlePrice=500000;
-const priced=products.filter(p=>p.price);
-const separate=priced.reduce((s,p)=>s+p.price,0);
-const saved=separate-bundlePrice;
-const bundleLink=wa('Виталий, привет! Хочу забрать всю витрину за '+money(bundlePrice)+', включая DJI RS 3 Mini. Когда можно посмотреть комплект?');
-$('offer').innerHTML=`
-<div><span class="trade">Спецпредложение для магазинов</span><strong>Вся витрина за ${money(bundlePrice)}</strong>
-<small>В комплекте ${products.length} ${new Intl.PluralRules("ru").select(products.length)==="one"?"позиция":new Intl.PluralRules("ru").select(products.length)==="few"?"позиции":"позиций"}, включая DJI RS 3 Mini</small></div>
-<div><b>Выгода ${money(saved)} <em>−${Math.floor(saved*100/separate)}%</em></b>
-<small>Все позиции по отдельности ${money(separate)}</small></div>
-<a target="_blank" rel="noopener" href="${bundleLink}"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 17a10 10 0 1 1 3 3L2 22z"/><path fill="currentColor" stroke="none" d="M8 6q-3 2 0 6.5t7 5q3 0 3-3l-3-1.5-1.6 1.5q-3-1-4-4L11 9 9.5 6Z"/></svg>Забрать всё в WhatsApp</a>`;
+
 const popup=$('popup'),inside=$('inside'),set=new Set();
 try{JSON.parse(localStorage.savin||'[]').forEach(n=>products.some(p=>p.id===n&&p.price)&&set.add(n))}catch{}
 let cat='Все',active=null;
@@ -64,7 +54,7 @@ inside.querySelector('.stage').onclick=()=>show(`<button class="zoom" onclick="d
 }
 function basket(){
 const items=products.filter(p=>set.has(p.id)),discount=items.length>=2,key=discount?'low':'price',sum=items.reduce((a,p)=>a+p[key],0),save=items.reduce((a,p)=>a+p.price,0)-sum;
-show(`<div class="basket"><h2>Мой набор</h2>${sum>=bundlePrice?`<a class="bundleTip" href="${bundleLink}" target="_blank" rel="noopener">Вся витрина с DJI за ${money(bundlePrice)}${sum>bundlePrice?' · На '+money(sum-bundlePrice)+' дешевле вашего набора':''}. <svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 17a10 10 0 1 1 3 3L2 22z"/><path fill="currentColor" stroke="none" d="M8 6q-3 2 0 6.5t7 5q3 0 3-3l-3-1.5-1.6 1.5q-3-1-4-4L11 9 9.5 6Z"/></svg>Забрать всё в WhatsApp</a>`:''}<p>${discount?'Скидки на выбранные позиции учтены. Экономия '+money(save)+'.':items.length?'Добавьте ещё одну позицию для мегаскидки.':'Выберите товары кнопкой «+». От двух разных позиций действует мегаскидка.'}</p>${items.map(p=>`<div class="row"><img src="img/${p.id}.webp" alt=""><span>${full(p)}</span><b>${money(p[key])}</b><button aria-label="Убрать ${p.name}" onclick="toggle(${p.id});basket()">×</button></div>`).join('')}${items.length?`<div class="row total">Итого <b>${money(sum)}</b></div><a target="_blank" rel="noopener" class="primary" href="${wa('Виталий, привет! Хочу взять следующие позиции.\n'+items.map(p=>full(p)+' · '+money(p[key])).join('\n')+'\nИтого '+money(sum)+'. Всё ещё в продаже?')}">Написать в WhatsApp</a>`:''}<button class="secondary" onclick="popup.close()">Вернуться в каталог</button></div>`)
+show(`<div class="basket"><h2>Мой набор</h2><p>${discount?'Скидки на выбранные позиции учтены. Экономия '+money(save)+'.':items.length?'Добавьте ещё одну позицию для мегаскидки.':'Выберите товары кнопкой «+». От двух разных позиций действует мегаскидка.'}</p>${items.map(p=>`<div class="row"><img src="img/${p.id}.webp" alt=""><span>${full(p)}</span><b>${money(p[key])}</b><button aria-label="Убрать ${p.name}" onclick="toggle(${p.id});basket()">×</button></div>`).join('')}${items.length?`<div class="row total">Итого <b>${money(sum)}</b></div><a target="_blank" rel="noopener" class="primary" href="${wa('Виталий, привет! Хочу взять следующие позиции.\n'+items.map(p=>full(p)+' · '+money(p[key])).join('\n')+'\nИтого '+money(sum)+'. Всё ещё в продаже?')}">Написать в WhatsApp</a>`:''}<button class="secondary" onclick="popup.close()">Вернуться в каталог</button></div>`)
 }
 $('bag').onclick=basket;popup.onclick=e=>{if(e.target===popup)popup.close()};grid();
 const deadline=Date.parse('2027-01-01T00:00:00+06:00');
