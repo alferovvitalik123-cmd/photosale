@@ -6,7 +6,7 @@ const saved=separate-bundlePrice;
 const bundleLink=wa('Виталий, привет! Хочу забрать всю витрину за '+money(bundlePrice)+', включая DJI RS 3 Mini. Когда можно посмотреть комплект?');
 $('offer').innerHTML=`
 <div><span class="trade">Спецпредложение для магазинов</span><strong>Вся витрина за ${money(bundlePrice)}</strong>
-<small>В комплекте ${products.length} ${products.length%10===1&&products.length%100!==11?"позиция":"позиций"}, включая DJI RS 3 Mini</small></div>
+<small>В комплекте ${products.length} ${new Intl.PluralRules("ru").select(products.length)==="one"?"позиция":new Intl.PluralRules("ru").select(products.length)==="few"?"позиции":"позиций"}, включая DJI RS 3 Mini</small></div>
 <div><b>Выгода ${money(saved)} <em>−${Math.floor(saved*100/separate)}%</em></b>
 <small>Все позиции по отдельности ${money(separate)}</small></div>
 <a target="_blank" rel="noopener" href="${bundleLink}"><svg width="25" height="25" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 17a10 10 0 1 1 3 3L2 22z"/><path fill="currentColor" stroke="none" d="M8 6q-3 2 0 6.5t7 5q3 0 3-3l-3-1.5-1.6 1.5q-3-1-4-4L11 9 9.5 6Z"/></svg>Забрать всё в WhatsApp</a>`;
@@ -20,7 +20,7 @@ function prices(p){
  const comparison=analog?'Новый аналог':p.qty===2?'Новые за пару':'Новое';
  const diff=p.newPrice-p.price;
  return `<div class="price retail">${comparison}<b>≈ ${money(p.newPrice)}</b></div>
- ${p.market?`<div class="price market">${p.id===20?'Б/у в США':'Рынок б/у'} <b>≈ ${money(p.market)}</b></div>`:''}
+ ${p.market?`<div class="price market">${p.id===22?'Б/у аналог':p.id===20?'Б/у в США':'Рынок б/у'} <b>≈ ${money(p.market)}</b></div>`:''}
  ${p.buy?`<div class="price">Покупал за <b>${money(p.buy)}</b></div>`:''}
  ${!p.price?'<div class="pending">Цена по запросу</div>':`
  <div class="price normal">Продаю за <b>${money(p.price)}</b></div>
