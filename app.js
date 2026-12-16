@@ -4,8 +4,10 @@ const popup=$('popup'),inside=$('inside'),set=new Set();
 try{JSON.parse(localStorage.savin||'[]').forEach(n=>products.some(p=>p.id===n&&!p.sold&&p.price)&&set.add(n))}catch{}
 let cat='Все',active=null;
 $('contact').href=wa('Виталий, привет! Хочу уточнить детали по технике.');
+const djTotal=90000;
 function prices(p){
  if(p.sold)return '<div class="taken-price"><s>'+money(p.price)+'</s><strong>Продано</strong></div>';
+ if(p.id===18)return `<div class="price normal">За два проигрывателя <b>${money(p.price)}</b></div><div class="price sale"><span>Комплект<small>Пара + Pioneer DJM-S5</small></span><b>${money(djTotal)}</b></div>`;
  if(p.id===26)return `<div class="price retail">Было на Lalafo <s>${money(15000)}</s></div><div class="price normal">За комплект <b>${money(p.price)}</b></div><div class="saving">Цена снижена на 3 000 сом · 20%</div><div class="price sale">Цена фиксированная</div>`;
  if(p.id===21)return `<div class="price retail">На старте в 2017 г. <b>499,99 $</b></div><div class="price normal">Продаю за <b>${money(p.price)}</b></div><div class="price sale"><span>В наборе<small>Фиксированная цена</small></span><b>${money(p.low)}</b></div>`;
  const analog=p.retail.analog;
@@ -17,7 +19,7 @@ function prices(p){
  ${!p.price?'<div class="pending">Цена по запросу</div>':`
  <div class="price normal">Продаю за <b>${money(p.price)}</b></div>
  ${!analog&&diff>0?`<div class="saving">Выгода от цены нового ≈ ${money(diff)}</div>`:''}
- <div class="price sale"><span>Мегаскидка<small>От 2 позиций</small></span><b>${money(p.low)}</b></div>`}`;
+ ${p.id===19?`<div class="price">С другой позицией <b>${money(p.low)}</b></div><div class="price sale"><span>Комплект<small>С парой Technics</small></span><b>${money(djTotal)}</b></div>`:`<div class="price sale"><span>Мегаскидка<small>От 2 позиций</small></span><b>${money(p.low)}</b></div>`}`}`;
 }
 function priceDetails(p){
  if(p.id===26)return '';
@@ -56,8 +58,8 @@ show(`<div class="detail"><div><button class="stage" aria-label="Увеличи�
 inside.querySelector('.stage').onclick=()=>show(`<button class="zoom" onclick="detail(${id},${idx})"><img src="${pics[idx]}" alt="Вернуться к описанию"></button>`)
 }
 function basket(){
-const items=products.filter(p=>!p.sold&&set.has(p.id)),discount=items.length>=2,key=discount?'low':'price',sum=items.reduce((a,p)=>a+p[key],0),save=items.reduce((a,p)=>a+p.price,0)-sum;
-show(`<div class="basket"><h2>Мой набор</h2><p>${discount?'Скидки на выбранные позиции учтены. Экономия '+money(save)+'.':items.length?'Добавьте ещё одну позицию для мегаскидки.':'Выберите товары кнопкой «+». От двух разных позиций действует мегаскидка.'}</p>${items.map(p=>`<div class="row"><img src="img/${p.id}.webp" alt=""><span>${full(p)}</span><b>${money(p[key])}</b><button aria-label="Убрать ${p.name}" onclick="toggle(${p.id});basket()">×</button></div>`).join('')}${items.length?`<div class="row total">Итого <b>${money(sum)}</b></div><a target="_blank" rel="noopener" class="primary" href="${wa('Виталий, привет! Хочу взять следующие позиции.\n'+items.map(p=>full(p)+' · '+money(p[key])).join('\n')+'\nИтого '+money(sum)+'. Всё ещё в продаже?')}">Написать в WhatsApp</a>`:''}<button class="secondary" onclick="popup.close()">Вернуться в каталог</button></div>`)
+const items=products.filter(p=>!p.sold&&set.has(p.id)),discount=items.length>=2,key=discount?'low':'price',linePrice=p=>p.id===19&&set.has(18)?djTotal-products.find(x=>x.id===18).price:p[key],sum=items.reduce((a,p)=>a+linePrice(p),0),save=items.reduce((a,p)=>a+p.price,0)-sum;
+show(`<div class="basket"><h2>Мой набор</h2><p>${discount?'Скидки на выбранные позиции учтены. Экономия '+money(save)+'.':items.length===1&&set.has(18)?'Добавьте Pioneer DJM-S5, чтобы взять комплект за '+money(djTotal)+'.':items.length?'Добавьте ещё одну позицию для мегаскидки.':'Выберите товары кнопкой «+». От двух разных позиций действует мегаскидка.'}</p>${items.map(p=>`<div class="row"><img src="img/${p.id}.webp" alt=""><span>${full(p)}</span><b>${money(linePrice(p))}</b><button aria-label="Убрать ${p.name}" onclick="toggle(${p.id});basket()">×</button></div>`).join('')}${items.length?`<div class="row total">Итого <b>${money(sum)}</b></div><a target="_blank" rel="noopener" class="primary" href="${wa('Виталий, привет! Хочу взять следующие позиции.\n'+items.map(p=>full(p)+' · '+money(linePrice(p))).join('\n')+'\nИтого '+money(sum)+'. Всё ещё в продаже?')}">Написать в WhatsApp</a>`:''}<button class="secondary" onclick="popup.close()">Вернуться в каталог</button></div>`)
 }
 $('bag').onclick=basket;popup.onclick=e=>{if(e.target===popup)popup.close()};grid();
 const deadline=Date.parse('2027-01-01T00:00:00+06:00');
